@@ -84,8 +84,9 @@ class AircraftClassificationTests(unittest.TestCase):
         self.assertEqual(classify_aircraft(manufacturer='Cessna Aircraft Company', model='172M (Cessna)'), 'piston')
 
     def test_ground_transponders_are_not_turboprops(self):
-        # kylemcdonald/adsbfi-proxy#7: the T in TWR is not an engine letter.
-        for kwargs in [dict(icao_type='TWR', short_type='T0-'), dict(icao_type='TWR', short_type='TWR'), dict(icao_type='GND', short_type='GND')]:
+        # kylemcdonald/adsbfi-proxy#7: ground stations (TWR -> T0-, GND -> V0-). The leading
+        # T is the tiltrotor type letter, not the engine letter.
+        for kwargs in [dict(icao_type='TWR', short_type='T0-'), dict(icao_type='GND', short_type='V0-')]:
             with self.subTest(**kwargs):
                 self.assertEqual(classify_aircraft(**kwargs), 'unknown')
         self.assertEqual(classify_aircraft(icao_type='B350', short_type='L2T'), 'turboprop')
